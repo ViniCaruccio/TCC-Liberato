@@ -1,0 +1,292 @@
+/* ==========================================================================
+   Configurações Básicas e Reset Acessível
+   ========================================================================== */
+:root {
+  --color-primary: #1a56db;
+  --color-primary-hover: #1e40af;
+  --color-bg-main: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+  --color-focus: #d97706; /* Cor contrastante para foco */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg-main);
+}
+
+/* ==========================================================================
+   Acessibilidade NBR 17225 (Foco, Atalhos e Textos Escondidos)
+   ========================================================================== */
+
+/* Foco visível de alto contraste obrigatório para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Classe para esconder elementos visualmente, mantendo-os legíveis por leitores de tela */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Links de atalho rápido (Skip links) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 10px;
+  background: var(--color-text);
+  color: #ffffff;
+  padding: 12px 16px;
+  z-index: 1000;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+/* ==========================================================================
+   Layout do Cabeçalho e Navegação
+   ========================================================================== */
+.main-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-container {
+  display: table;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.logo-link {
+  display: table-cell;
+  vertical-align: middle;
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  text-decoration: none;
+  width: 20%;
+}
+
+.search-form {
+  display: table-cell;
+  vertical-align: middle;
+  width: 50%;
+  padding: 0 16px;
+}
+
+.search-form input[type="search"] {
+  width: 75%;
+  padding: 8px 12px;
+  font-size: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.search-form button {
+  padding: 8px 16px;
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.user-nav {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  width: 30%;
+}
+
+.user-nav ul, .category-nav ul {
+  list-style: none;
+}
+
+.user-nav li {
+  display: inline-block;
+  margin-left: 16px;
+}
+
+.category-nav {
+  background-color: var(--color-text);
+}
+
+.category-nav ul {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.category-nav li {
+  display: inline-block;
+}
+
+.category-nav a {
+  display: block;
+  color: white;
+  padding: 12px 16px;
+  text-decoration: none;
+}
+
+.category-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================================================================
+   Conteúdo Principal e Banners
+   ========================================================================== */
+main {
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.hero-section {
+  margin-bottom: 40px;
+}
+
+.banner-card {
+  background-color: #e0f2fe;
+  border-left: 6px solid var(--color-primary);
+  padding: 32px;
+  border-radius: 8px;
+}
+
+.banner-content h3 {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Vitrine de Produtos
+   ========================================================================== */
+.products-section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+
+.product-grid {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.product-card {
+  display: table-cell;
+  width: 50%;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.product-image-container {
+  text-align: center;
+  font-size: 4rem;
+  padding: 24px 0;
+  background-color: var(--color-bg-main);
+}
+
+.product-info {
+  margin-top: 16px;
+}
+
+.product-info h3 a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+
+.price {
+  margin: 12px 0;
+}
+
+.old-price {
+  color: var(--color-text-muted);
+  margin-right: 8px;
+}
+
+.current-price {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+/* Botões */
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.btn-buy {
+  width: 100%;
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.main-footer {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  margin-top: 60px;
+  padding-top: 32px;
+}
+
+.footer-container {
+  display: table;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.footer-container section {
+  display: table-cell;
+  width: 50%;
+  vertical-align: top;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding: 16px;
+  margin-top: 32px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
