@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ produto.nome }}{% endblock %}
+
+{% block content %}
+  <div class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <!-- Navegação de retorno (Breadcrumb acessível) -->
+    <nav aria-label="Caminho de navegação" style="margin-bottom: 1.5rem;">
+      <a href="{% url 'produtos' %}" class="btn">&larr; Voltar para o Catálogo</a>
+    </nav>
+
+    <article class="card-panel" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2.5rem; align-items: start;">
+      
+      <!-- Coluna da Galeria de Imagens -->
+      <div>
+        <div class="product-img-wrapper" style="aspect-ratio: 4 / 3; margin-bottom: 1rem;">
+          {% if produto.imagem %}
+            <img id="imagem-principal" src="{{ produto.imagem.url }}" alt="{{ produto.descricao_imagem }}">
+          {% else %}
+            <div style="display: flex; align-items: center; justify-content: center; height: 100%; padding: 1rem; text-align: center;">
+              Sem imagem cadastrada
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Legenda visível para auxiliar usuários com baixa visão -->
+        <p id="legenda-imagem" style="font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 1rem; padding: 0.65rem; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <strong>Descrição visual:</strong> {{ produto.descricao_imagem }}
+        </p>
+
+        <!-- Miniaturas Navegáveis por Teclado (se houver imagens extras) -->
+        {% if produto.imagem and produto.imagens_extras.all %}
+          <div role="region" aria-label="Galeria de miniaturas do produto" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <button 
+              type="button" 
+              class="btn thumb-btn" 
+              data-src="{{ produto.imagem.url }}" 
+              data-alt="{{ produto.descricao_imagem }}"
+              aria-label="Ver foto principal: {{ produto.descricao_imagem }}"
+              style="padding: 0.25rem; width: 84px; height: 68px; overflow: hidden;"
+            >
+              <img src="{{ produto.imagem.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
+            </button>
+
+            {% for extra in produto.imagens_extras.all %}
+              <button 
+                type="button" 
+                class="btn thumb-btn" 
+                data-src="{{ extra.imagem.url }}" 
+                data-alt="{{ extra.descricao_imagem }}"
+                aria-label="Ver foto {{ forloop.counter|add:1 }}: {{ extra.descricao_imagem }}"
+                style="padding: 0.25rem; width: 84px; height: 68px; overflow: hidden;"
+              >
+                <img src="{{ extra.imagem.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Coluna de Informações e Compra -->
+      <div>
+        <h1 style="margin-top: 0; font-size: 2rem; line-height: 1.25;">{{ produto.nome }}</h1>
+        <p style="font-size: 1.85rem; font-weight: 800; margin: 1rem 0;">R$ {{ produto.preco }}</p>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+          {{ produto.descricao }}
+        </p>
+
+        <form action="{% url 'adicionar_carrinho' produto.id %}" method="post" style="margin-bottom: 2rem;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; min-height: 52px;">
+            Adicionar ao Carrinho
+          </button>
+        </form>
+
+        {% if produto.especificacoes %}
+          <section aria-labelledby="titulo-especificacoes" style="border-top: 2px solid var(--border-color); padding-top: 1.5rem;">
+            <h2 id="titulo-especificacoes" style="font-size: 1.3rem; margin-top: 0;">Especificações e Detalhes</h2>
+            <div style="white-space: pre-line; color: var(--text-primary);">
+              {{ produto.especificacoes }}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </article>
+
+    <!-- Painel Exclusivo para Admin Adicionar Mais Imagens -->
+    {% if user.is_authenticated and user.is_staff and form_imagem %}
+      <section aria-labelledby="titulo-add-foto" class="card-panel" style="margin-top: 2rem; border-style: dashed;">
+        <h2 id="titulo-add-foto" style="margin-top: 0;">Administração: Adicionar Imagem à Galeria</h2>
+        <p style="color: var(--text-secondary);">Inclua ângulos adicionais ou detalhes do produto com sua respectiva descrição acessível.</p>
+
+        <form action="{% url 'adicionar_imagem_produto' produto.id %}" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem;">
+            {% for field in form_imagem %}
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                {{ field }}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 1.25rem;">Salvar Nova Imagem</button>
+        </form>
+      </section>
+    {% endif %}
+  </div>
+
+  <!-- Script acessível para alternar as fotos da galeria -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const imgPrincipal = document.getElementById('imagem-principal');
+      const legenda = document.getElementById('legenda-imagem');
+      const announcer = document.getElementById('a11y-announcer');
+      const thumbButtons = document.querySelectorAll('.thumb-btn');
+
+      thumbButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const novaSrc = btn.getAttribute('data-src');
+          const novoAlt = btn.getAttribute('data-alt');
+
+          if (imgPrincipal) {
+            imgPrincipal.src = novaSrc;
+            imgPrincipal.alt = novoAlt;
+          }
+          if (legenda) {
+            legenda.innerHTML = '<strong>Descrição visual:</strong> ' + novoAlt;
+          }
+          if (announcer) {
+            announcer.textContent = 'Imagem alterada: ' + novoAlt;
+          }
+        });
+      });
+    });
+  </script>
+{% endblock %}

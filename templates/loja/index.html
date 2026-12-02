@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Início{% endblock %}
+
+{% block content %}
+  <!-- Hero Banner -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-content">
+      <span class="hero-tag">Design Inclusivo &amp; Tecnologia Assistiva</span>
+      <h1 id="hero-title">Tecnologia pensada para todos os olhares.</h1>
+      <p>
+        Explore equipamentos adaptados, teclados de alto contraste e periféricos ergonômicos em uma plataforma projetada para máxima legibilidade e navegação assistiva.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'produtos' %}" class="btn btn-primary">Explorar Catálogo Completo</a>
+        <a href="#destaques" class="btn">Ver Produtos em Destaque</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vitrine de Destaques -->
+  <section id="destaques" class="container" aria-labelledby="titulo-destaques">
+    <div class="section-header">
+      <h2 id="titulo-destaques">Produtos em Destaque</h2>
+      <a href="{% url 'produtos' %}" class="btn">Ver todos</a>
+    </div>
+
+    <div class="product-grid">
+      {% for produto in produtos %}
+        <article class="product-card">
+          <div>
+            {% if produto.imagem %}
+              <a href="{% url 'detalhe_produto' produto.id %}" class="product-img-wrapper" style="display: block;" aria-label="Ver detalhes de {{ produto.nome }}">
+                <img src="{{ produto.imagem.url }}" alt="{{ produto.descricao_imagem }}">
+              </a>
+            {% endif %}
+
+            <h2>
+              <a href="{% url 'detalhe_produto' produto.id %}" style="color: inherit; text-decoration: underline;">
+                {{ produto.nome }}
+              </a>
+            </h2>
+
+            <p class="product-desc">{{ produto.descricao }}</p>
+          </div>
+
+          <div class="product-footer">
+            <span class="product-price">R$ {{ produto.preco }}</span>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <a href="{% url 'detalhe_produto' produto.id %}" class="btn" style="width: 100%;">
+                Ver Detalhes
+              </a>
+              <form action="{% url 'adicionar_carrinho' produto.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Adicionar ao Carrinho
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="card-panel" style="grid-column: 1 / -1;">
+          <p>Nenhum produto em destaque no momento. Acesse <code>/admin</code> ou clique em <strong>+ Novo Produto</strong> (como administrador) para cadastrar itens.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

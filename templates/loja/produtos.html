@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Catálogo de Produtos{% endblock %}
+
+{% block content %}
+  <div class="container" style="padding-top: 2rem;">
+    <!-- Barra de Pesquisa Acessível -->
+    <div class="card-panel" style="margin-bottom: 2rem;">
+      <h1 style="margin-top: 0;">Catálogo Completo</h1>
+      <form method="get" action="{% url 'produtos' %}" role="search" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+        <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 240px;">
+          <label for="campo-busca">Pesquisar produto por nome:</label>
+          <input
+            type="search"
+            id="campo-busca"
+            name="q"
+            value="{{ busca }}"
+            class="form-input"
+            placeholder="Ex.: Teclado ampliado, lupa eletrônica..."
+          >
+        </div>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if busca %}
+          <a href="{% url 'produtos' %}" class="btn">Limpar filtro</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Lista de Produtos -->
+    <section aria-label="Lista de produtos" class="product-grid">
+      {% for produto in produtos %}
+        <article class="product-card">
+          <div>
+            {% if produto.imagem %}
+              <a href="{% url 'detalhe_produto' produto.id %}" class="product-img-wrapper" style="display: block;" aria-label="Ver detalhes de {{ produto.nome }}">
+                <img src="{{ produto.imagem.url }}" alt="{{ produto.descricao_imagem }}">
+              </a>
+            {% endif %}
+
+            <h2>
+              <a href="{% url 'detalhe_produto' produto.id %}" style="color: inherit; text-decoration: underline;">
+                {{ produto.nome }}
+              </a>
+            </h2>
+
+            <p class="product-desc">{{ produto.descricao }}</p>
+          </div>
+
+          <div class="product-footer">
+            <span class="product-price">R$ {{ produto.preco }}</span>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <a href="{% url 'detalhe_produto' produto.id %}" class="btn" style="width: 100%;">
+                Ver Detalhes
+              </a>
+              <form action="{% url 'adicionar_carrinho' produto.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                  Adicionar ao Carrinho
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="card-panel" style="grid-column: 1 / -1;">
+          <p>Nenhum produto encontrado{% if busca %} para "<strong>{{ busca }}</strong>"{% endif %}.</p>
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

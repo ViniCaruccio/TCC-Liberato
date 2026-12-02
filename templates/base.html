@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AccessStore{% endblock %} | ABNT NBR 17225</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+</head>
+<body>
+  <!-- Link de salto rápido para leitores de tela e teclado -->
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Barra Superior de Acessibilidade -->
+  <section aria-label="Ferramentas de Acessibilidade" class="a11y-bar">
+    <div class="container">
+      <span class="a11y-badge">Acessibilidade ABNT NBR 17225:2025</span>
+      <div class="a11y-controls">
+        <button type="button" id="btn-contrast" class="btn btn-toolbar" aria-pressed="false">
+          Alto Contraste
+        </button>
+        <button type="button" id="btn-font-decrease" class="btn btn-toolbar" aria-label="Diminuir tamanho da fonte">
+          A-
+        </button>
+        <button type="button" id="btn-font-reset" class="btn btn-toolbar" aria-label="Restaurar tamanho padrão da fonte">
+          A
+        </button>
+        <button type="button" id="btn-font-increase" class="btn btn-toolbar" aria-label="Aumentar tamanho da fonte">
+          A+
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cabeçalho e Navegação Principal -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="{% url 'index' %}" class="brand-logo" aria-label="AccessStore - Página Inicial">
+        Access<span>Store</span>
+      </a>
+
+      <nav aria-label="Navegação Principal">
+        <ul class="nav-list">
+          <li><a href="{% url 'index' %}" class="btn">Início</a></li>
+          <li><a href="{% url 'produtos' %}" class="btn">Catálogo</a></li>
+
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}
+              <li><a href="{% url 'cadastrar_produto' %}" class="btn">+ Novo Produto</a></li>
+            {% endif %}
+            <li><span class="btn" aria-label="Usuário conectado">Olá, {{ user.username }}</span></li>
+            <li><a href="{% url 'logout' %}" class="btn">Sair</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}" class="btn">Entrar</a></li>
+          {% endif %}
+
+          <li>
+            <a href="{% url 'carrinho' %}" class="btn btn-primary">
+              Carrinho ({{ total_itens|default:0 }})
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mensagens de Feedback do Django (Visual + Leitores de Tela) -->
+  {% if messages %}
+    <div class="container" role="alert" aria-live="assertive">
+      {% for message in messages %}
+        <div class="alert-box">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Região invisível para anúncios dinâmicos de acessibilidade -->
+  <div id="a11y-announcer" aria-live="polite" style="position: absolute; left: -9999px;"></div>
+
+  <!-- Conteúdo Dinâmico das Páginas Filhas -->
+  <main id="conteudo-principal" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>AccessStore</strong> — Projeto de Conclusão de Curso (Fundação Liberato)</p>
+      <p>Desenvolvido em conformidade com os requisitos de acessibilidade digital da norma ABNT NBR 17225:2025.</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/accessibility.js' %}"></script>
+</body>
+</html>

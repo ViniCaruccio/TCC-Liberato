@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastrar Novo Produto{% endblock %}
+
+{% block content %}
+  <div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+    <section aria-labelledby="titulo-cadastro" class="card-panel" style="max-width: 680px; margin: 0 auto;">
+      <h1 id="titulo-cadastro" style="margin-top: 0;">Cadastrar Novo Produto</h1>
+      <p style="color: var(--text-secondary);">
+        Painel administrativo. Preencha os dados abaixo para publicar um item diretamente no catálogo.
+      </p>
+
+      <form method="post" enctype="multipart/form-data" style="margin-top: 1.5rem;">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="form-group">
+            {% if field.field.widget.input_type == 'checkbox' %}
+              <label for="{{ field.id_for_label }}" style="display: flex; align-items: center; gap: 0.65rem; cursor: pointer;">
+                {{ field }}
+                <span>{{ field.label }}</span>
+              </label>
+            {% else %}
+              <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+              {{ field }}
+            {% endif %}
+
+            {% if field.help_text %}
+              <small id="help-{{ field.id_for_label }}" style="color: var(--text-secondary);">
+                {{ field.help_text }}
+              </small>
+            {% endif %}
+
+            {% if field.errors %}
+              <div role="alert" style="color: var(--danger-color); font-weight: 700; margin-top: 0.25rem;">
+                {{ field.errors|striptags }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem;">
+          <button type="submit" class="btn btn-primary">Salvar Produto</button>
+          <a href="{% url 'produtos' %}" class="btn">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

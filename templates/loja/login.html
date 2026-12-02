@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Entrar na Conta{% endblock %}
+
+{% block content %}
+  <div class="container" style="padding-top: 3rem; padding-bottom: 3rem;">
+    <section aria-labelledby="titulo-login" class="card-panel" style="max-width: 480px; margin: 0 auto;">
+      <h1 id="titulo-login" style="margin-top: 0;">Acessar Conta</h1>
+      <p id="instrucao-login" style="color: var(--text-secondary);">Insira suas credenciais para acompanhar seus pedidos.</p>
+
+      <form method="post" action="{% url 'login' %}" aria-describedby="instrucao-login">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_username">Nome de usuário:</label>
+          <input type="text" id="id_username" name="username" class="form-input" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="id_password">Senha:</label>
+          <input type="password" id="id_password" name="password" class="form-input" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Entrar</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}
