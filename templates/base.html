@@ -5,14 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}AccessStore{% endblock %} | ABNT NBR 17225</title>
-  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}?v=3">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
 </head>
 <body>
-  <!-- Link de salto rápido para leitores de tela e teclado -->
   <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
 
-  <!-- Barra Superior de Acessibilidade -->
+  <!-- Sub-barra Superior Escura (Ferramentas de Acessibilidade) -->
   <section aria-label="Ferramentas de Acessibilidade" class="a11y-bar">
     <div class="container">
       <span class="a11y-badge">Acessibilidade ABNT NBR 17225:2025</span>
@@ -33,31 +33,61 @@
     </div>
   </section>
 
-  <!-- Cabeçalho e Navegação Principal -->
+  <!-- Cabeçalho Principal Estilo Marketplace -->
   <header class="site-header">
-    <div class="container nav-wrapper">
+    <div class="container header-grid">
+      <!-- Logotipo -->
       <a href="{% url 'index' %}" class="brand-logo" aria-label="AccessStore - Página Inicial">
-        Access<span>Store</span>
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path d="M12 11V8C12 5.79086 13.7909 4 16 4H20C22.2091 4 24 5.79086 24 8V11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <rect x="5" y="11" width="26" height="21" rx="5" fill="var(--accent-color)" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M10.5 21.5C12.3 18.2 15 16.5 18 16.5C21 16.5 23.7 18.2 25.5 21.5C23.7 24.8 21 26.5 18 26.5C15 26.5 12.3 24.8 10.5 21.5Z" fill="var(--accent-text)"/>
+          <circle cx="18" cy="21.5" r="2.6" fill="var(--accent-color)"/>
+        </svg>
+        <div>Access<span>Store</span></div>
       </a>
 
+      <!-- Barra de Pesquisa Global (Estilo Mercado Livre / Amazon) -->
+      <form method="get" action="{% url 'produtos' %}" role="search" class="header-search">
+        <label for="header-search-input" class="sr-only">Buscar produtos, marcas e muito mais</label>
+        <input
+          type="search"
+          id="header-search-input"
+          name="q"
+          value="{{ busca|default:'' }}"
+          placeholder="Buscar produtos, teclados ampliados, lupas..."
+        >
+        <button type="submit" aria-label="Pesquisar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Menu de Conta e Carrinho -->
       <nav aria-label="Navegação Principal">
         <ul class="nav-list">
-          <li><a href="{% url 'index' %}" class="btn">Início</a></li>
-          <li><a href="{% url 'produtos' %}" class="btn">Catálogo</a></li>
+          <li><a href="{% url 'produtos' %}" class="nav-link">Catálogo</a></li>
 
           {% if user.is_authenticated %}
             {% if user.is_staff %}
-              <li><a href="{% url 'cadastrar_produto' %}" class="btn">+ Novo Produto</a></li>
+              <li><a href="{% url 'cadastrar_produto' %}" class="nav-link nav-link-admin">+ Produto</a></li>
             {% endif %}
-            <li><span class="btn" aria-label="Usuário conectado">Olá, {{ user.username }}</span></li>
-            <li><a href="{% url 'logout' %}" class="btn">Sair</a></li>
+            <li><span class="nav-user">Olá, <strong>{{ user.first_name|default:user.username }}</strong></span></li>
+            <li><a href="{% url 'logout' %}" class="nav-link">Sair</a></li>
           {% else %}
-            <li><a href="{% url 'login' %}" class="btn">Entrar</a></li>
+            <li><a href="{% url 'login' %}" class="nav-link">Entre ou cadastre-se</a></li>
           {% endif %}
 
           <li>
-            <a href="{% url 'carrinho' %}" class="btn btn-primary">
-              Carrinho ({{ total_itens|default:0 }})
+            <a href="{% url 'carrinho' %}" class="cart-btn" aria-label="Carrinho de compras com {{ total_itens|default:0 }} itens">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+              <span class="cart-badge">{{ total_itens|default:0 }}</span>
             </a>
           </li>
         </ul>
@@ -65,7 +95,7 @@
     </div>
   </header>
 
-  <!-- Mensagens de Feedback do Django (Visual + Leitores de Tela) -->
+  <!-- Alertas Acessíveis -->
   {% if messages %}
     <div class="container" role="alert" aria-live="assertive">
       {% for message in messages %}
@@ -74,15 +104,13 @@
     </div>
   {% endif %}
 
-  <!-- Região invisível para anúncios dinâmicos de acessibilidade -->
-  <div id="a11y-announcer" aria-live="polite" style="position: absolute; left: -9999px;"></div>
+  <div id="a11y-announcer" aria-live="polite" class="sr-only"></div>
 
-  <!-- Conteúdo Dinâmico das Páginas Filhas -->
+  <!-- Conteúdo Principal -->
   <main id="conteudo-principal" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Rodapé -->
   <footer class="site-footer">
     <div class="container">
       <p><strong>AccessStore</strong> — Projeto de Conclusão de Curso (Fundação Liberato)</p>

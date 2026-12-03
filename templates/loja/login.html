@@ -1,27 +1,140 @@
 {% extends 'base.html' %}
 
-{% block title %}Entrar na Conta{% endblock %}
+{% block title %}Acesso e Cadastro{% endblock %}
 
 {% block content %}
-  <div class="container" style="padding-top: 3rem; padding-bottom: 3rem;">
-    <section aria-labelledby="titulo-login" class="card-panel" style="max-width: 480px; margin: 0 auto;">
-      <h1 id="titulo-login" style="margin-top: 0;">Acessar Conta</h1>
-      <p id="instrucao-login" style="color: var(--text-secondary);">Insira suas credenciais para acompanhar seus pedidos.</p>
+  <div class="container" style="padding-top: 2.5rem; padding-bottom: 3rem;">
+    <section aria-labelledby="titulo-acesso" class="card-panel" style="max-width: 540px; margin: 0 auto;">
+      <h1 id="titulo-acesso" style="margin-top: 0;">Minha Conta</h1>
 
-      <form method="post" action="{% url 'login' %}" aria-describedby="instrucao-login">
-        {% csrf_token %}
-        <div class="form-group">
-          <label for="id_username">Nome de usuário:</label>
-          <input type="text" id="id_username" name="username" class="form-input" required autocomplete="username">
-        </div>
+      <!-- Navegação entre Subpáginas (Abas Acessíveis WAI-ARIA) -->
+      <div role="tablist" aria-label="Opções de acesso à conta" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.5rem 0;">
+        <button
+          type="button"
+          role="tab"
+          id="tab-login"
+          aria-controls="panel-login"
+          aria-selected="{% if aba_ativa != 'cadastro' %}true{% else %}false{% endif %}"
+          class="btn {% if aba_ativa != 'cadastro' %}btn-primary{% endif %}"
+        >
+          Entrar
+        </button>
 
-        <div class="form-group">
-          <label for="id_password">Senha:</label>
-          <input type="password" id="id_password" name="password" class="form-input" required autocomplete="current-password">
-        </div>
+        <button
+          type="button"
+          role="tab"
+          id="tab-cadastro"
+          aria-controls="panel-cadastro"
+          aria-selected="{% if aba_ativa == 'cadastro' %}true{% else %}false{% endif %}"
+          class="btn {% if aba_ativa == 'cadastro' %}btn-primary{% endif %}"
+        >
+          Criar Conta
+        </button>
+      </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Entrar</button>
-      </form>
+      <!-- Subpágina 1: Formulário de Login -->
+      <div
+        id="panel-login"
+        role="tabpanel"
+        aria-labelledby="tab-login"
+        {% if aba_ativa == 'cadastro' %}hidden{% endif %}
+      >
+        <p id="instrucao-login" style="color: var(--text-secondary);">
+          Insira seu usuário e senha cadastrados para continuar.
+        </p>
+
+        <form method="post" action="{% url 'login' %}" aria-describedby="instrucao-login">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="login">
+
+          <div class="form-group">
+            <label for="id_username">Nome de usuário:</label>
+            <input type="text" id="id_username" name="username" class="form-input" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label for="id_password">Senha:</label>
+            <input type="password" id="id_password" name="password" class="form-input" required autocomplete="current-password">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; min-height: 48px;">
+            Entrar na Conta
+          </button>
+        </form>
+      </div>
+
+      <!-- Subpágina 2: Formulário de Cadastro -->
+      <div
+        id="panel-cadastro"
+        role="tabpanel"
+        aria-labelledby="tab-cadastro"
+        {% if aba_ativa != 'cadastro' %}hidden{% endif %}
+      >
+        <p id="instrucao-cadastro" style="color: var(--text-secondary);">
+          Preencha os campos abaixo para criar seu cadastro na AccessStore.
+        </p>
+
+        <form method="post" action="{% url 'login' %}?aba=cadastro" aria-describedby="instrucao-cadastro" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="cadastro">
+
+          {% for field in form_cadastro %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+              {{ field }}
+
+              {% if field.help_text %}
+                <small id="help-{{ field.id_for_label }}" style="color: var(--text-secondary); font-size: 0.9rem;">
+                  {{ field.help_text|safe }}
+                </small>
+              {% endif %}
+
+              {% if field.errors %}
+                <div role="alert" style="color: var(--danger-color); font-weight: 700; margin-top: 0.35rem;">
+                  {{ field.errors|striptags }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem; min-height: 48px;">
+            Concluir Cadastro
+          </button>
+        </form>
+      </div>
     </section>
   </div>
+
+  <!-- Alternância Acessível entre Subpáginas -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabLogin = document.getElementById('tab-login');
+      const tabCadastro = document.getElementById('tab-cadastro');
+      const panelLogin = document.getElementById('panel-login');
+      const panelCadastro = document.getElementById('panel-cadastro');
+      const announcer = document.getElementById('a11y-announcer');
+
+      function ativarAba(aba) {
+        const isCadastro = aba === 'cadastro';
+
+        tabLogin.setAttribute('aria-selected', String(!isCadastro));
+        tabCadastro.setAttribute('aria-selected', String(isCadastro));
+
+        tabLogin.classList.toggle('btn-primary', !isCadastro);
+        tabCadastro.classList.toggle('btn-primary', isCadastro);
+
+        panelLogin.hidden = isCadastro;
+        panelCadastro.hidden = !isCadastro;
+
+        if (announcer) {
+          announcer.textContent = isCadastro
+            ? 'Subpágina de cadastro exibida.'
+            : 'Subpágina de login exibida.';
+        }
+      }
+
+      tabLogin.addEventListener('click', () => ativarAba('login'));
+      tabCadastro.addEventListener('click', () => ativarAba('cadastro'));
+    });
+  </script>
 {% endblock %}
